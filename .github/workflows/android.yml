@@ -29,11 +29,11 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms"
 
-      - name: Extract v2.1 project
+      - name: Extract v3.0 project
         run: |
-          test -f GD_Cheat_Hub_v2.1.zip
+          test -f GD_Cheat_Hub_v3.0.zip
           mkdir -p source
-          unzip -o -q GD_Cheat_Hub_v2.1.zip -d source
+          unzip -o -q GD_Cheat_Hub_v3.0.zip -d source
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -50,6 +50,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GD-Cheat-Hub-v2.1-APK
+          name: GD-Cheat-Hub-v3.0-APK
           path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
