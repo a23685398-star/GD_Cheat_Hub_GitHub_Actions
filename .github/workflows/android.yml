@@ -29,8 +29,17 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms"
 
-      - name: Extract project
-        run: unzip -o -q GD_Cheat_Hub_fixed.zip -d source
+      - name: Find and extract project
+        run: |
+          ZIP=$(find . -maxdepth 2 -iname "GD_Cheat_Hub_v1.1.zip" -print -quit)
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: GD_Cheat_Hub_v1.1.zip not found"
+            ls -la
+            exit 1
+          fi
+          mkdir -p source
+          unzip -o -q "$ZIP" -d source
+          find source -maxdepth 3 -type f | head -80
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -39,13 +48,18 @@ jobs:
 
       - name: Build APK
         run: |
-          PROJECT_DIR=$(dirname "$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+          SETTINGS=$(find source -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          if [ -z "$SETTINGS" ]; then
+            echo "ERROR: Gradle project not found in ZIP"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
           cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GD-Cheat-Hub-APK
+          name: GD-Cheat-Hub-v1.1-APK
           path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
